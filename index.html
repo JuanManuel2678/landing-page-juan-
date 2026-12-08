@@ -1,0 +1,1705 @@
+<!doctype html>
+<html lang="es" class="scroll-smooth dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Juan Manuel Martínez | Desarrollador Front-End</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Font Awesome para iconos técnicos y sociales -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"],
+            },
+            colors: {
+              ide: {
+                bg: "#0d1117",
+                surface: "#161b22",
+                elevated: "#1f242c",
+                border: "#30363d",
+                text: "#c9d1d9",
+                muted: "#8b949e",
+                green: "#3fb950",
+                cyan: "#58a6ff",
+                purple: "#bc8cff",
+                orange: "#ffa657",
+                red: "#ff7b72",
+                yellow: "#d29922",
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      /* Estilos base y scrollbar tipo IDE */
+      body {
+        background-color: #0d1117;
+        color: #c9d1d9;
+        overflow-x: hidden;
+      }
+
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0d1117;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #30363d;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #484f58;
+      }
+
+      /* Cursor parpadeante para el efecto typing */
+      .typing-cursor::after {
+        content: "▋";
+        color: #3fb950;
+        animation: blink 1s step-start infinite;
+        margin-left: 2px;
+      }
+
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+
+      /* Efecto sutil de cuadrícula de código en el fondo */
+      .bg-code-grid {
+        background-size: 40px 40px;
+        background-image:
+          linear-gradient(
+            to right,
+            rgba(48, 54, 61, 0.18) 1px,
+            transparent 1px
+          ),
+          linear-gradient(
+            to bottom,
+            rgba(48, 54, 61, 0.18) 1px,
+            transparent 1px
+          );
+      }
+
+      /* Transiciones suaves para modales y tarjetas */
+      .modal-backdrop {
+        backdrop-filter: blur(6px);
+        background-color: rgba(1, 4, 9, 0.82);
+      }
+    </style>
+  </head>
+  <body
+    class="bg-ide-bg text-ide-text font-sans antialiased selection:bg-ide-cyan/30 selection:text-white relative"
+  >
+    <!-- Canvas de fondo sutil con partículas/símbolos de código -->
+    <canvas
+      id="code-particles"
+      class="fixed inset-0 pointer-events-none z-0 opacity-35"
+    ></canvas>
+
+    <!-- Barra de Navegación Superior Estilo Pestañas de Editor de Código -->
+    <header
+      class="sticky top-0 z-40 bg-ide-surface/95 backdrop-blur border-b border-ide-border"
+    >
+      <!-- Barra de título superior estilo ventana -->
+      <div
+        class="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between border-b border-ide-border/60 text-xs font-mono text-ide-muted"
+      >
+        <div class="flex items-center space-x-2">
+          <span class="w-3 h-3 rounded-full bg-ide-red inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-ide-yellow inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-ide-green inline-block"></span>
+          <span class="ml-3 hidden sm:inline text-ide-text/80"
+            >juan-martinez-portfolio — Visual Studio Code</span
+          >
+          <span class="ml-2 sm:hidden text-ide-text/80">JM.dev</span>
+        </div>
+
+        <!-- Indicador de estado tipo terminal -->
+        <div
+          class="flex items-center space-x-2 bg-ide-bg px-3 py-1 rounded-full border border-ide-border"
+        >
+          <span class="relative flex h-2.5 w-2.5">
+            <span
+              class="animate-ping absolute inline-flex h-full w-full rounded-full bg-ide-green opacity-75"
+            ></span>
+            <span
+              class="relative inline-flex rounded-full h-2.5 w-2.5 bg-ide-green"
+            ></span>
+          </span>
+          <span class="text-ide-green font-medium"
+            >Disponible para proyectos</span
+          >
+        </div>
+      </div>
+
+      <!-- Pestañas de navegación de archivos -->
+      <nav
+        class="max-w-7xl mx-auto px-2 sm:px-4 flex items-center justify-between overflow-x-auto no-scrollbar"
+      >
+        <div class="flex items-center space-x-1 font-mono text-xs sm:text-sm">
+          <a
+            href="#inicio"
+            data-tab="inicio"
+            class="nav-tab active-tab flex items-center space-x-2 px-4 py-3 border-t-2 border-ide-cyan bg-ide-bg text-white transition-colors whitespace-nowrap"
+          >
+            <i class="fa-brands fa-html5 text-ide-orange"></i>
+            <span>index.html</span>
+          </a>
+          <a
+            href="#habilidades"
+            data-tab="habilidades"
+            class="nav-tab flex items-center space-x-2 px-4 py-3 border-t-2 border-transparent text-ide-muted hover:text-ide-text hover:bg-ide-elevated/50 transition-colors whitespace-nowrap"
+          >
+            <i class="fa-brands fa-js text-ide-yellow"></i>
+            <span>habilidades.js</span>
+          </a>
+          <a
+            href="#proyectos"
+            data-tab="proyectos"
+            class="nav-tab flex items-center space-x-2 px-4 py-3 border-t-2 border-transparent text-ide-muted hover:text-ide-text hover:bg-ide-elevated/50 transition-colors whitespace-nowrap"
+          >
+            <i class="fa-solid fa-brackets-curly text-ide-purple"></i>
+            <span>proyectos.json</span>
+          </a>
+          <a
+            href="#contacto"
+            data-tab="contacto"
+            class="nav-tab flex items-center space-x-2 px-4 py-3 border-t-2 border-transparent text-ide-muted hover:text-ide-text hover:bg-ide-elevated/50 transition-colors whitespace-nowrap"
+          >
+            <i class="fa-solid fa-terminal text-ide-green"></i>
+            <span>contacto.sh</span>
+          </a>
+        </div>
+
+        <!-- Acceso rápido en escritorio -->
+        <div
+          class="hidden md:flex items-center space-x-3 text-xs font-mono text-ide-muted"
+        >
+          <span>UTF-8</span>
+          <span>•</span>
+          <span class="text-ide-cyan">ES-VE</span>
+        </div>
+      </nav>
+    </header>
+
+    <main class="relative z-10 bg-code-grid">
+      <!-- SECCIÓN 1: HERO / PRESENTACIÓN -->
+      <section
+        id="inicio"
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20 lg:py-24"
+      >
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <!-- Columna izquierda: Presentación y CTAs -->
+          <div class="lg:col-span-7 space-y-6">
+            <div
+              class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-ide-surface border border-ide-border font-mono text-xs sm:text-sm text-ide-cyan"
+            >
+              <span class="text-ide-green">$</span>
+              <span>whoami</span>
+              <span class="text-ide-muted">--role</span>
+            </div>
+
+            <h1
+              class="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-tight"
+            >
+              Hola, soy <br />
+              <span
+                class="text-transparent bg-clip-text bg-gradient-to-r from-ide-cyan via-ide-purple to-ide-green"
+              >
+                Juan Manuel Martínez
+              </span>
+            </h1>
+
+            <!-- Subtítulo con efecto typing -->
+            <div
+              class="font-mono text-lg sm:text-2xl text-ide-green min-h-[2.25rem] flex items-center"
+            >
+              <span class="text-ide-muted mr-2">&gt;</span>
+              <span id="typing-text" class="typing-cursor font-semibold"></span>
+            </div>
+
+            <p
+              class="text-ide-muted text-base sm:text-lg max-w-2xl leading-relaxed"
+            >
+              Desarrollador Front-End apasionado por transformar ideas complejas
+              en experiencias web modernas, rápidas, accesibles y 100%
+              responsivas. Enfocado en arquitectura limpia, rendimiento y
+              micro-interacciones cuidadas al detalle.
+            </p>
+
+            <!-- Botones de acción -->
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <a
+                href="#proyectos"
+                class="inline-flex items-center justify-center space-x-2 px-6 py-3.5 rounded-xl bg-ide-green text-ide-bg font-mono font-bold text-sm hover:bg-ide-green/90 transition-all shadow-lg shadow-ide-green/20"
+              >
+                <i class="fa-solid fa-folder-open"></i>
+                <span>Ver Proyectos</span>
+              </a>
+              <a
+                href="#contacto"
+                class="inline-flex items-center justify-center space-x-2 px-6 py-3.5 rounded-xl bg-ide-surface border border-ide-border text-white font-mono font-medium text-sm hover:border-ide-cyan hover:text-ide-cyan transition-all"
+              >
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Contactar</span>
+              </a>
+            </div>
+
+            <!-- Métricas rápidas estilo terminal -->
+            <div
+              class="grid grid-cols-3 gap-4 pt-6 border-t border-ide-border/70 max-w-lg font-mono"
+            >
+              <div>
+                <div class="text-2xl font-bold text-white">100%</div>
+                <div class="text-xs text-ide-muted">Diseño Responsivo</div>
+              </div>
+              <div>
+                <div class="text-2xl font-bold text-ide-cyan">UI/UX</div>
+                <div class="text-xs text-ide-muted">Código Limpio</div>
+              </div>
+              <div>
+                <div class="text-2xl font-bold text-ide-purple">ES6+</div>
+                <div class="text-xs text-ide-muted">Stack Moderno</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Columna derecha: Bloque de código simulado con datos básicos -->
+          <div class="lg:col-span-5">
+            <div
+              class="rounded-2xl bg-ide-surface border border-ide-border shadow-2xl overflow-hidden"
+            >
+              <!-- Cabecera del editor -->
+              <div
+                class="px-4 py-3 bg-ide-elevated border-b border-ide-border flex items-center justify-between"
+              >
+                <div
+                  class="flex items-center space-x-2 font-mono text-xs text-ide-muted"
+                >
+                  <i class="fa-solid fa-code text-ide-cyan"></i>
+                  <span>developer.config.js</span>
+                </div>
+                <button
+                  onclick="copyProfileCode()"
+                  class="text-xs font-mono text-ide-muted hover:text-white flex items-center space-x-1.5 px-2 py-1 rounded bg-ide-bg border border-ide-border transition-colors"
+                  title="Copiar objeto"
+                >
+                  <i class="fa-regular fa-copy"></i>
+                  <span>Copiar</span>
+                </button>
+              </div>
+
+              <!-- Contenido del código con números de línea -->
+              <div
+                class="p-4 sm:p-6 font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed"
+              >
+                <pre
+                  id="profile-code-block"
+                  class="text-ide-text"
+                ><code><span class="text-ide-muted select-none mr-4">01</span><span class="text-ide-purple">const</span> <span class="text-ide-cyan">desarrollador</span> <span class="text-ide-red">=</span> {
+<span class="text-ide-muted select-none mr-4">02</span>  nombre: <span class="text-ide-green">'Juan Manuel Martínez'</span>,
+<span class="text-ide-muted select-none mr-4">03</span>  rol: <span class="text-ide-green">'Desarrollador Front-End'</span>,
+<span class="text-ide-muted select-none mr-4">04</span>  ubicacion: <span class="text-ide-green">'Los Teques, Miranda, Venezuela'</span>,
+<span class="text-ide-muted select-none mr-4">05</span>  enfoque: [
+<span class="text-ide-muted select-none mr-4">06</span>    <span class="text-ide-green">'UI/UX & Diseño Responsivo'</span>,
+<span class="text-ide-muted select-none mr-4">07</span>    <span class="text-ide-green">'Interfaces React & JavaScript'</span>,
+<span class="text-ide-muted select-none mr-4">08</span>    <span class="text-ide-green">'Optimización Web'</span>
+<span class="text-ide-muted select-none mr-4">09</span>  ],
+<span class="text-ide-muted select-none mr-4">10</span>  disponible: <span class="text-ide-orange">true</span>,
+<span class="text-ide-muted select-none mr-4">11</span>  saludar: () <span class="text-ide-purple">=></span> <span class="text-ide-green">'¡Construyamos algo increíble!'</span>
+<span class="text-ide-muted select-none mr-4">12</span>};</code></pre>
+              </div>
+
+              <!-- Pie de consola simulada -->
+              <div
+                class="px-4 py-2.5 bg-ide-bg border-t border-ide-border font-mono text-xs flex items-center justify-between text-ide-muted"
+              >
+                <span class="flex items-center space-x-2">
+                  <span class="text-ide-green">✔</span>
+                  <span>Compilado sin errores (0ms)</span>
+                </span>
+                <span class="text-ide-purple">v2026.1</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 2: HABILIDADES TÉCNICAS ("Stack & Herramientas") -->
+      <section
+        id="habilidades"
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-ide-border/60"
+      >
+        <div
+          class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4"
+        >
+          <div>
+            <div class="font-mono text-xs sm:text-sm text-ide-purple mb-2">
+              // habilidades.js
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-bold text-white">
+              Stack & Herramientas
+            </h2>
+            <p class="text-ide-muted mt-2 max-w-2xl">
+              Tecnologías que domino para construir aplicaciones web modernas
+              desde el prototipo visual hasta el despliegue en producción.
+            </p>
+          </div>
+
+          <!-- Filtros de categoría de habilidades -->
+          <div
+            class="flex flex-wrap gap-2 font-mono text-xs"
+            id="skill-category-filters"
+          >
+            <button
+              data-skill-cat="all"
+              class="skill-cat-btn px-3.5 py-2 rounded-lg bg-ide-cyan text-ide-bg font-bold transition-all"
+            >
+              Todas
+            </button>
+            <button
+              data-skill-cat="core"
+              class="skill-cat-btn px-3.5 py-2 rounded-lg bg-ide-surface border border-ide-border text-ide-text hover:border-ide-cyan transition-all"
+            >
+              Core & Frameworks
+            </button>
+            <button
+              data-skill-cat="styling"
+              class="skill-cat-btn px-3.5 py-2 rounded-lg bg-ide-surface border border-ide-border text-ide-text hover:border-ide-cyan transition-all"
+            >
+              Estilos & UI
+            </button>
+            <button
+              data-skill-cat="tools"
+              class="skill-cat-btn px-3.5 py-2 rounded-lg bg-ide-surface border border-ide-border text-ide-text hover:border-ide-cyan transition-all"
+            >
+              Flujo & Despliegue
+            </button>
+          </div>
+        </div>
+
+        <!-- Grid de habilidades -->
+        <div
+          id="skills-grid"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
+        >
+          <!-- Renderizado dinámico mediante JavaScript -->
+        </div>
+      </section>
+
+      <!-- SECCIÓN 3: GALERÍA DE PROYECTOS REALIZADOS -->
+      <section
+        id="proyectos"
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-ide-border/60"
+      >
+        <div
+          class="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-6"
+        >
+          <div>
+            <div class="font-mono text-xs sm:text-sm text-ide-green mb-2">
+              // proyectos.json
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-bold text-white">
+              Proyectos Realizados
+            </h2>
+            <p class="text-ide-muted mt-2 max-w-2xl">
+              Explora mis desarrollos recientes. Haz clic en cualquier proyecto
+              para abrir la ventana de detalles, vista previa técnica y enlaces.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Filtros de proyectos por tecnología -->
+            <div
+              class="flex flex-wrap gap-2 font-mono text-xs"
+              id="project-filters"
+            >
+              <button
+                data-filter="Todos"
+                class="proj-filter-btn px-3.5 py-2 rounded-lg bg-ide-green text-ide-bg font-bold transition-all"
+              >
+                Todos
+              </button>
+              <button
+                data-filter="React"
+                class="proj-filter-btn px-3.5 py-2 rounded-lg bg-ide-surface border border-ide-border text-ide-text hover:border-ide-green transition-all"
+              >
+                React
+              </button>
+              <button
+                data-filter="Tailwind/CSS"
+                class="proj-filter-btn px-3.5 py-2 rounded-lg bg-ide-surface border border-ide-border text-ide-text hover:border-ide-green transition-all"
+              >
+                Tailwind/CSS
+              </button>
+              <button
+                data-filter="JavaScript"
+                class="proj-filter-btn px-3.5 py-2 rounded-lg bg-ide-surface border border-ide-border text-ide-text hover:border-ide-green transition-all"
+              >
+                JavaScript
+              </button>
+            </div>
+
+            <!-- Botón para agregar nuevo proyecto dinámicamente -->
+            <button
+              onclick="openAddProjectModal()"
+              class="inline-flex items-center space-x-2 px-4 py-2 rounded-lg bg-ide-purple/20 border border-ide-purple text-ide-purple hover:bg-ide-purple hover:text-ide-bg font-mono text-xs font-semibold transition-all"
+            >
+              <i class="fa-solid fa-plus"></i>
+              <span>Nuevo Proyecto</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Grid de tarjetas de proyectos -->
+        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Renderizado dinámico mediante JavaScript -->
+        </div>
+      </section>
+
+      <!-- SECCIÓN 4: CONTACTO -->
+      <section
+        id="contacto"
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-ide-border/60"
+      >
+        <div class="mb-12">
+          <div class="font-mono text-xs sm:text-sm text-ide-cyan mb-2">
+            $ ./contacto.sh --init
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-bold text-white">
+            Conectemos y Trabajemos Juntos
+          </h2>
+          <p class="text-ide-muted mt-2 max-w-2xl">
+            ¿Tienes una idea, proyecto web o vacante Front-End? Escríbeme
+            directamente por cualquiera de estos canales o envíame un mensaje
+            desde la terminal.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <!-- Tarjetas de contacto directo -->
+          <div class="lg:col-span-5 space-y-4">
+            <!-- WhatsApp -->
+            <a
+              href="https://wa.me/584242715097?text=Hola%20Juan%20Manuel,%20vi%20tu%20portafolio%20y%20me%20gustar%C3%ADa%20conversar%20contigo."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group flex items-center justify-between p-4 rounded-xl bg-ide-surface border border-ide-border hover:border-ide-green transition-all"
+            >
+              <div class="flex items-center space-x-4">
+                <div
+                  class="w-12 h-12 rounded-xl bg-ide-green/10 text-ide-green flex items-center justify-center text-xl group-hover:scale-110 transition-transform"
+                >
+                  <i class="fa-brands fa-whatsapp"></i>
+                </div>
+                <div>
+                  <h3
+                    class="font-semibold text-white group-hover:text-ide-green transition-colors"
+                  >
+                    WhatsApp Directo
+                  </h3>
+                  <p class="text-xs font-mono text-ide-muted">
+                    Juan Martinez • Los Teques, VE
+                  </p>
+                </div>
+              </div>
+              <i
+                class="fa-solid fa-arrow-up-right-from-square text-ide-muted group-hover:text-ide-green"
+              ></i>
+            </a>
+
+            <!-- GitHub -->
+            <a
+              href="https://github.com/JuanManuel2678"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group flex items-center justify-between p-4 rounded-xl bg-ide-surface border border-ide-border hover:border-ide-purple transition-all"
+            >
+              <div class="flex items-center space-x-4">
+                <div
+                  class="w-12 h-12 rounded-xl bg-ide-purple/10 text-ide-purple flex items-center justify-center text-xl group-hover:scale-110 transition-transform"
+                >
+                  <i class="fa-brands fa-github"></i>
+                </div>
+                <div>
+                  <h3
+                    class="font-semibold text-white group-hover:text-ide-purple transition-colors"
+                  >
+                    GitHub
+                  </h3>
+                  <p class="text-xs font-mono text-ide-muted">
+                    @JuanManuel2678 • Repositorios
+                  </p>
+                </div>
+              </div>
+              <i
+                class="fa-solid fa-arrow-up-right-from-square text-ide-muted group-hover:text-ide-purple"
+              ></i>
+            </a>
+
+            <!-- LinkedIn -->
+            <a
+              href="https://www.linkedin.com/in/juan-manuel-jared-martinez-carhuapoma-a95118124/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group flex items-center justify-between p-4 rounded-xl bg-ide-surface border border-ide-border hover:border-ide-cyan transition-all"
+            >
+              <div class="flex items-center space-x-4">
+                <div
+                  class="w-12 h-12 rounded-xl bg-ide-cyan/10 text-ide-cyan flex items-center justify-center text-xl group-hover:scale-110 transition-transform"
+                >
+                  <i class="fa-brands fa-linkedin-in"></i>
+                </div>
+                <div>
+                  <h3
+                    class="font-semibold text-white group-hover:text-ide-cyan transition-colors"
+                  >
+                    LinkedIn
+                  </h3>
+                  <p class="text-xs font-mono text-ide-muted">
+                    Juan Manuel Martínez • Perfil Profesional
+                  </p>
+                </div>
+              </div>
+              <i
+                class="fa-solid fa-arrow-up-right-from-square text-ide-muted group-hover:text-ide-cyan"
+              ></i>
+            </a>
+
+            <!-- Correo electrónico con botón de copiar -->
+            <div
+              class="p-4 rounded-xl bg-ide-surface border border-ide-border flex items-center justify-between gap-3"
+            >
+              <div class="flex items-center space-x-4 min-w-0">
+                <div
+                  class="w-12 h-12 rounded-xl bg-ide-orange/10 text-ide-orange flex items-center justify-center text-xl shrink-0"
+                >
+                  <i class="fa-solid fa-envelope"></i>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-semibold text-white">Correo Electrónico</h3>
+                  <p
+                    id="email-text"
+                    class="text-xs font-mono text-ide-muted truncate"
+                  >
+                    jaredjuan71@gmail.com
+                  </p>
+                </div>
+              </div>
+              <button
+                onclick="copyEmail()"
+                class="shrink-0 px-3 py-2 rounded-lg bg-ide-bg border border-ide-border hover:border-ide-orange text-xs font-mono text-ide-text hover:text-white transition-all flex items-center space-x-1.5"
+              >
+                <i class="fa-regular fa-copy"></i>
+                <span>Copiar</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Formulario de contacto funcional estilo terminal -->
+          <div class="lg:col-span-7">
+            <form
+              id="contact-form"
+              class="rounded-2xl bg-ide-surface border border-ide-border p-6 sm:p-8 shadow-xl space-y-5"
+              novalidate
+            >
+              <div
+                class="flex items-center justify-between border-b border-ide-border pb-4 font-mono text-xs text-ide-muted"
+              >
+                <span>nuevo_mensaje.sh</span>
+                <span class="text-ide-green">● En línea</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label
+                    for="contact-name"
+                    class="block font-mono text-xs text-ide-cyan mb-2"
+                    >const nombre = *</label
+                  >
+                  <input
+                    type="text"
+                    id="contact-name"
+                    required
+                    placeholder="Tu nombre o empresa"
+                    class="w-full px-4 py-3 rounded-xl bg-ide-bg border border-ide-border text-white placeholder-ide-muted/60 focus:outline-none focus:border-ide-cyan font-sans text-sm transition-colors"
+                  />
+                </div>
+                <div>
+                  <label
+                    for="contact-email"
+                    class="block font-mono text-xs text-ide-cyan mb-2"
+                    >const email = *</label
+                  >
+                  <input
+                    type="email"
+                    id="contact-email"
+                    required
+                    placeholder="tu@correo.com"
+                    class="w-full px-4 py-3 rounded-xl bg-ide-bg border border-ide-border text-white placeholder-ide-muted/60 focus:outline-none focus:border-ide-cyan font-sans text-sm transition-colors"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  for="contact-subject"
+                  class="block font-mono text-xs text-ide-purple mb-2"
+                  >const asunto = *</label
+                >
+                <input
+                  type="text"
+                  id="contact-subject"
+                  required
+                  placeholder="Ej: Desarrollo de Landing Page / Propuesta Front-End"
+                  class="w-full px-4 py-3 rounded-xl bg-ide-bg border border-ide-border text-white placeholder-ide-muted/60 focus:outline-none focus:border-ide-purple font-sans text-sm transition-colors"
+                />
+              </div>
+
+              <div>
+                <label
+                  for="contact-message"
+                  class="block font-mono text-xs text-ide-green mb-2"
+                  >const mensaje = *</label
+                >
+                <textarea
+                  id="contact-message"
+                  rows="4"
+                  required
+                  placeholder="Cuéntame sobre tu proyecto, objetivos y plazos..."
+                  class="w-full px-4 py-3 rounded-xl bg-ide-bg border border-ide-border text-white placeholder-ide-muted/60 focus:outline-none focus:border-ide-green font-sans text-sm transition-colors resize-none"
+                ></textarea>
+              </div>
+
+              <!-- Mensaje de validación o confirmación -->
+              <div
+                id="form-feedback"
+                class="hidden rounded-xl p-4 font-mono text-xs"
+              ></div>
+
+              <button
+                type="submit"
+                class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-ide-cyan text-ide-bg font-mono font-bold text-sm hover:bg-ide-cyan/90 transition-all flex items-center justify-center space-x-2 shadow-lg shadow-ide-cyan/20"
+              >
+                <i class="fa-solid fa-terminal"></i>
+                <span>Ejecutar envío()</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER ESTILO BARRA DE ESTADO DE VS CODE -->
+    <footer class="relative z-10 bg-ide-surface border-t border-ide-border">
+      <div
+        class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono text-xs text-ide-muted"
+      >
+        <div class="flex items-center space-x-3">
+          <span
+            class="px-2 py-0.5 rounded bg-ide-cyan/20 text-ide-cyan font-semibold"
+            >main*</span
+          >
+          <span>© 2026 Juan Manuel Martínez • Los Teques, Venezuela</span>
+        </div>
+        <div class="flex items-center space-x-4">
+          <span>HTML5 • Tailwind CSS • JavaScript</span>
+          <a href="#inicio" class="text-ide-green hover:underline">↑ Subir</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- VENTANA MODAL 1: DETALLES DEL PROYECTO REALIZADO -->
+    <div
+      id="project-modal"
+      class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div
+        class="bg-ide-surface border border-ide-border rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-fadeIn"
+      >
+        <!-- Barra superior de la ventana modal -->
+        <div
+          class="sticky top-0 z-10 bg-ide-elevated px-5 py-3.5 border-b border-ide-border flex items-center justify-between"
+        >
+          <div
+            class="flex items-center space-x-2 font-mono text-xs text-ide-muted"
+          >
+            <span class="w-3 h-3 rounded-full bg-ide-red"></span>
+            <span class="w-3 h-3 rounded-full bg-ide-yellow"></span>
+            <span class="w-3 h-3 rounded-full bg-ide-green"></span>
+            <span id="modal-file-title" class="ml-2 text-ide-text"
+              >proyecto-detalle.tsx</span
+            >
+          </div>
+          <button
+            onclick="closeProjectModal()"
+            class="w-8 h-8 rounded-lg bg-ide-bg border border-ide-border text-ide-muted hover:text-white flex items-center justify-center transition-colors"
+            aria-label="Cerrar ventana"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Contenido del Modal -->
+        <div class="p-6 sm:p-8 space-y-6">
+          <!-- Mockup visual / Vista previa interactiva -->
+          <div
+            id="modal-preview-banner"
+            class="rounded-xl border border-ide-border overflow-hidden bg-ide-bg"
+          >
+            <!-- Se rellena dinámicamente con un mockup visual del proyecto -->
+          </div>
+
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <span
+                id="modal-category-badge"
+                class="inline-block px-3 py-1 rounded-full bg-ide-cyan/15 text-ide-cyan font-mono text-xs mb-2"
+              ></span>
+              <h3
+                id="modal-title"
+                class="text-2xl sm:text-3xl font-bold text-white"
+              ></h3>
+            </div>
+            <span
+              id="modal-year"
+              class="font-mono text-xs px-3 py-1.5 rounded-lg bg-ide-bg border border-ide-border text-ide-muted"
+            ></span>
+          </div>
+
+          <p
+            id="modal-description"
+            class="text-ide-text leading-relaxed text-sm sm:text-base"
+          ></p>
+
+          <!-- Retos resueltos -->
+          <div
+            class="p-4 rounded-xl bg-ide-bg border border-ide-border space-y-2"
+          >
+            <h4
+              class="font-mono text-xs text-ide-green uppercase tracking-wider flex items-center space-x-2"
+            >
+              <i class="fa-solid fa-circle-check"></i>
+              <span>Retos Técnicos Resueltos</span>
+            </h4>
+            <p
+              id="modal-challenges"
+              class="text-sm text-ide-muted leading-relaxed"
+            ></p>
+          </div>
+
+          <!-- Tecnologías usadas -->
+          <div>
+            <h4
+              class="font-mono text-xs text-ide-muted uppercase tracking-wider mb-3"
+            >
+              Stack Tecnológico
+            </h4>
+            <div id="modal-tech-list" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Enlaces de demostración y repositorio -->
+          <div
+            class="pt-4 border-t border-ide-border flex flex-wrap items-center justify-between gap-4"
+          >
+            <div class="flex flex-wrap gap-3">
+              <a
+                id="modal-live-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-ide-green text-ide-bg font-mono font-bold text-xs sm:text-sm hover:bg-ide-green/90 transition-all"
+              >
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span>Demo en Vivo</span>
+              </a>
+              <a
+                id="modal-repo-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-ide-bg border border-ide-border text-white font-mono font-medium text-xs sm:text-sm hover:border-ide-purple hover:text-ide-purple transition-all"
+              >
+                <i class="fa-brands fa-github"></i>
+                <span>Código en GitHub</span>
+              </a>
+            </div>
+            <button
+              onclick="closeProjectModal()"
+              class="font-mono text-xs text-ide-muted hover:text-white underline"
+            >
+              Cerrar ventana [ESC]
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VENTANA MODAL 2: AGREGAR NUEVO PROYECTO DINÁMICAMENTE -->
+    <div
+      id="add-project-modal"
+      class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div
+        class="bg-ide-surface border border-ide-border rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"
+      >
+        <div
+          class="sticky top-0 z-10 bg-ide-elevated px-5 py-3.5 border-b border-ide-border flex items-center justify-between"
+        >
+          <div
+            class="font-mono text-xs text-ide-purple flex items-center space-x-2"
+          >
+            <i class="fa-solid fa-folder-plus"></i>
+            <span>agregar_proyecto.json</span>
+          </div>
+          <button
+            onclick="closeAddProjectModal()"
+            class="w-8 h-8 rounded-lg bg-ide-bg border border-ide-border text-ide-muted hover:text-white flex items-center justify-center"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form id="new-project-form" class="p-6 space-y-4">
+          <div>
+            <label class="block font-mono text-xs text-ide-cyan mb-1"
+              >Título del Proyecto *</label
+            >
+            <input
+              type="text"
+              id="np-title"
+              required
+              placeholder="Ej: Sistema de Inventario Cloud"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-ide-bg border border-ide-border text-white text-sm focus:outline-none focus:border-ide-cyan"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-mono text-xs text-ide-cyan mb-1"
+                >Categoría Principal *</label
+              >
+              <select
+                id="np-category"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-ide-bg border border-ide-border text-white text-sm focus:outline-none focus:border-ide-cyan"
+              >
+                <option value="React">React</option>
+                <option value="Tailwind/CSS">Tailwind/CSS</option>
+                <option value="JavaScript">JavaScript</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-mono text-xs text-ide-cyan mb-1"
+                >Tecnologías (separadas por coma) *</label
+              >
+              <input
+                type="text"
+                id="np-techs"
+                required
+                placeholder="React, Tailwind CSS, Vercel"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-ide-bg border border-ide-border text-white text-sm focus:outline-none focus:border-ide-cyan"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-mono text-xs text-ide-cyan mb-1"
+              >Descripción Detallada *</label
+            >
+            <textarea
+              id="np-desc"
+              rows="3"
+              required
+              placeholder="Describe qué hace el proyecto y su impacto..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-ide-bg border border-ide-border text-white text-sm focus:outline-none focus:border-ide-cyan resize-none"
+            ></textarea>
+          </div>
+
+          <div>
+            <label class="block font-mono text-xs text-ide-green mb-1"
+              >Retos Resueltos *</label
+            >
+            <input
+              type="text"
+              id="np-challenges"
+              required
+              placeholder="Ej: Optimización de estado global y carga rápida en móviles"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-ide-bg border border-ide-border text-white text-sm focus:outline-none focus:border-ide-green"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-mono text-xs text-ide-muted mb-1"
+                >URL Demo en Vivo</label
+              >
+              <input
+                type="url"
+                id="np-live"
+                placeholder="https://mi-proyecto.vercel.app"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-ide-bg border border-ide-border text-white text-sm focus:outline-none focus:border-ide-cyan"
+              />
+            </div>
+            <div>
+              <label class="block font-mono text-xs text-ide-muted mb-1"
+                >URL Repositorio GitHub</label
+              >
+              <input
+                type="url"
+                id="np-repo"
+                placeholder="https://github.com/usuario/repo"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-ide-bg border border-ide-border text-white text-sm focus:outline-none focus:border-ide-purple"
+              />
+            </div>
+          </div>
+
+          <div class="pt-3 flex justify-end gap-3">
+            <button
+              type="button"
+              onclick="closeAddProjectModal()"
+              class="px-4 py-2.5 rounded-xl bg-ide-bg border border-ide-border text-ide-muted hover:text-white font-mono text-xs"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              class="px-5 py-2.5 rounded-xl bg-ide-purple text-ide-bg font-mono font-bold text-xs hover:bg-ide-purple/90"
+            >
+              Guardar en Portafolio
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION PARA ACCIONES (COPIAR EMAIL, PROYECTO AGREGADO, ETC.) -->
+    <div
+      id="toast-notification"
+      class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none"
+    >
+      <div
+        class="flex items-center space-x-3 px-4 py-3 rounded-xl bg-ide-elevated border border-ide-green shadow-2xl font-mono text-xs text-white"
+      >
+        <i class="fa-solid fa-circle-check text-ide-green text-base"></i>
+        <span id="toast-message">Acción completada</span>
+      </div>
+    </div>
+
+    <!-- LÓGICA DE INTERACTIVIDAD Y DATOS -->
+    <script>
+      // ==========================================
+      // 1. EFECTO DE ESCRITURA (TYPING EFFECT)
+      // ==========================================
+      const roles = [
+        "Desarrollador Front-End",
+        "Especialista en Interfaces Modernas",
+        "Creador de Experiencias React & UI",
+        "Diseño Web Responsivo & Dinámico",
+      ];
+      let roleIdx = 0;
+      let charIdx = 0;
+      let isDeleting = false;
+      const typingEl = document.getElementById("typing-text");
+
+      function runTypingEffect() {
+        const currentRole = roles[roleIdx];
+        if (isDeleting) {
+          typingEl.textContent = currentRole.substring(0, charIdx - 1);
+          charIdx--;
+        } else {
+          typingEl.textContent = currentRole.substring(0, charIdx + 1);
+          charIdx++;
+        }
+
+        let speed = isDeleting ? 45 : 85;
+
+        if (!isDeleting && charIdx === currentRole.length) {
+          speed = 1800; // Pausa al completar frase
+          isDeleting = true;
+        } else if (isDeleting && charIdx === 0) {
+          isDeleting = false;
+          roleIdx = (roleIdx + 1) % roles.length;
+          speed = 350;
+        }
+
+        setTimeout(runTypingEffect, speed);
+      }
+
+      // ==========================================
+      // 2. DATOS Y RENDERIZADO DE HABILIDADES
+      // ==========================================
+      const skillsData = [
+        {
+          name: "HTML5",
+          level: 96,
+          category: "core",
+          icon: "fa-brands fa-html5",
+          color: "text-ide-orange",
+          bar: "bg-ide-orange",
+          desc: "Semántica web, SEO técnico y accesibilidad WCAG.",
+        },
+        {
+          name: "CSS3",
+          level: 94,
+          category: "styling",
+          icon: "fa-brands fa-css3-alt",
+          color: "text-ide-cyan",
+          bar: "bg-ide-cyan",
+          desc: "Flexbox, CSS Grid, animaciones y arquitectura escalable.",
+        },
+        {
+          name: "JavaScript (ES6+)",
+          level: 90,
+          category: "core",
+          icon: "fa-brands fa-js",
+          color: "text-ide-yellow",
+          bar: "bg-ide-yellow",
+          desc: "DOM, asincronía (Fetch/Async), módulos y lógica moderna.",
+        },
+        {
+          name: "React",
+          level: 88,
+          category: "core",
+          icon: "fa-brands fa-react",
+          color: "text-ide-cyan",
+          bar: "bg-ide-cyan",
+          desc: "Hooks, componentes reutilizables, estado y SPAs rápidas.",
+        },
+        {
+          name: "Tailwind CSS",
+          level: 95,
+          category: "styling",
+          icon: "fa-solid fa-wind",
+          color: "text-ide-green",
+          bar: "bg-ide-green",
+          desc: "Diseño utility-first, sistemas de diseño y modo oscuro.",
+        },
+        {
+          name: "Bootstrap",
+          level: 88,
+          category: "styling",
+          icon: "fa-brands fa-bootstrap",
+          color: "text-ide-purple",
+          bar: "bg-ide-purple",
+          desc: "Prototipado ágil y grillas responsivas multi-dispositivo.",
+        },
+        {
+          name: "Git & GitHub",
+          level: 90,
+          category: "tools",
+          icon: "fa-brands fa-git-alt",
+          color: "text-ide-red",
+          bar: "bg-ide-red",
+          desc: "Control de versiones, ramas, Pull Requests y flujo colaborativo.",
+        },
+        {
+          name: "Figma",
+          level: 85,
+          category: "styling",
+          icon: "fa-brands fa-figma",
+          color: "text-ide-purple",
+          bar: "bg-ide-purple",
+          desc: "Prototipado UI/UX, wireframes y traducción fiel a código.",
+        },
+        {
+          name: "Despliegue en Vercel",
+          level: 92,
+          category: "tools",
+          icon: "fa-solid fa-cloud-arrow-up",
+          color: "text-ide-green",
+          bar: "bg-ide-green",
+          desc: "CI/CD automático, dominios personalizados y optimización.",
+        },
+      ];
+
+      function renderSkills(filterCat = "all") {
+        const grid = document.getElementById("skills-grid");
+        const filtered =
+          filterCat === "all"
+            ? skillsData
+            : skillsData.filter((s) => s.category === filterCat);
+
+        grid.innerHTML = filtered
+          .map(
+            (skill) => `
+        <div class="p-5 rounded-2xl bg-ide-surface border border-ide-border hover:border-ide-cyan/60 transition-all group">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center space-x-3">
+              <div class="w-10 h-10 rounded-xl bg-ide-bg border border-ide-border flex items-center justify-center text-xl ${skill.color} group-hover:scale-110 transition-transform">
+                <i class="${skill.icon}"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-white text-base">${skill.name}</h3>
+                <span class="font-mono text-[11px] text-ide-muted uppercase">${skill.category}</span>
+              </div>
+            </div>
+            <span class="font-mono text-xs font-bold ${skill.color} bg-ide-bg px-2.5 py-1 rounded-md border border-ide-border">
+              ${skill.level}%
+            </span>
+          </div>
+          <p class="text-xs text-ide-muted mb-4 leading-relaxed">${skill.desc}</p>
+          <div class="w-full h-2 bg-ide-bg rounded-full overflow-hidden border border-ide-border/60">
+            <div class="${skill.bar} h-full rounded-full transition-all duration-700" style="width: ${skill.level}%"></div>
+          </div>
+        </div>
+      `,
+          )
+          .join("");
+      }
+
+      // Eventos de filtro de habilidades
+      document.querySelectorAll(".skill-cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".skill-cat-btn").forEach((b) => {
+            b.className =
+              "skill-cat-btn px-3.5 py-2 rounded-lg bg-ide-surface border border-ide-border text-ide-text hover:border-ide-cyan transition-all";
+          });
+          btn.className =
+            "skill-cat-btn px-3.5 py-2 rounded-lg bg-ide-cyan text-ide-bg font-bold transition-all";
+          renderSkills(btn.dataset.skillCat);
+        });
+      });
+
+      // ==========================================
+      // 3. PROYECTOS REALIZADOS Y VENTANA MODAL
+      // ==========================================
+      let projectsData = [
+        {
+          id: 1,
+          title: "Plataforma de Gestión de Cohortes y Empleabilidad",
+          category: "React",
+          year: "2026",
+          accent: "from-ide-cyan/20 to-ide-purple/20",
+          badgeColor: "text-ide-cyan",
+          shortDesc:
+            "Aplicación web integral para el seguimiento académico, progreso técnico y conexión laboral de desarrolladores en formación.",
+          fullDesc:
+            "Sistema Front-End desarrollado para centralizar el avance de estudiantes por cohortes, permitiendo a mentores evaluar entregables, visualizar métricas de empleabilidad y gestionar perfiles listos para contratación tecnológica.",
+          challenges:
+            "Implementación de tablas dinámicas con filtrado instantáneo, manejo eficiente de estados complejos en React y diseño totalmente adaptable para revisión desde dispositivos móviles.",
+          techs: [
+            "React",
+            "Tailwind CSS",
+            "JavaScript (ES6+)",
+            "Git & GitHub",
+            "Vercel",
+          ],
+          liveUrl: "https://vercel.com",
+          repoUrl: "https://github.com",
+          mockupType: "cohortes",
+        },
+        {
+          id: 2,
+          title: "Landing Page de E-Commerce & Catálogo Interactivo",
+          category: "Tailwind/CSS",
+          year: "2025",
+          accent: "from-ide-green/20 to-ide-cyan/20",
+          badgeColor: "text-ide-green",
+          shortDesc:
+            "Tienda digital moderna con filtrado en tiempo real, carrito persistente en LocalStorage y flujo de pedido directo.",
+          fullDesc:
+            "Interfaz de comercio electrónico enfocada en la conversión rápida y experiencia de usuario fluida. Permite explorar productos por categorías, ajustar cantidades en un carrito lateral deslizable y generar órdenes listas para WhatsApp.",
+          challenges:
+            "Optimización de tiempos de carga visual, micro-interacciones fluidas sin librerías pesadas y persistencia de sesión del carrito en el navegador.",
+          techs: ["HTML5", "Tailwind CSS", "JavaScript (ES6+)", "Figma"],
+          liveUrl: "https://vercel.com",
+          repoUrl: "https://github.com",
+          mockupType: "ecommerce",
+        },
+        {
+          id: 3,
+          title: "Dashboard Analítico de Rendimiento Web",
+          category: "JavaScript",
+          year: "2025",
+          accent: "from-ide-purple/20 to-ide-orange/20",
+          badgeColor: "text-ide-purple",
+          shortDesc:
+            "Panel de control oscuro para monitoreo de métricas Core Web Vitals, tráfico en tiempo real y reportes exportables.",
+          fullDesc:
+            "Dashboard interactivo diseñado con estética de terminal moderna que presenta indicadores clave de rendimiento, gráficos comparativos dinámicos y alertas de estado del servidor en tiempo real.",
+          challenges:
+            "Renderizado dinámico de gráficos responsivos, actualización reactiva de KPIs y mantenimiento de alto contraste visual para lectura prolongada.",
+          techs: ["JavaScript (ES6+)", "CSS3", "HTML5", "Bootstrap", "Vercel"],
+          liveUrl: "https://vercel.com",
+          repoUrl: "https://github.com",
+          mockupType: "dashboard",
+        },
+        {
+          id: 4,
+          title: "Aplicación Web de Rutas y Turismo Local",
+          category: "React",
+          year: "2026",
+          accent: "from-ide-orange/20 to-ide-green/20",
+          badgeColor: "text-ide-orange",
+          shortDesc:
+            "Guía interactiva de senderismo, puntos de interés y rutas ecoturísticas en los Altos Mirandinos y Venezuela.",
+          fullDesc:
+            "Plataforma web interactiva creada para descubrir rutas naturales, niveles de dificultad, clima estimado y recomendaciones locales en Los Teques y zonas cercanas, con itinerarios guardables.",
+          challenges:
+            "Diseño mobile-first pensado para consulta rápida en exteriores, tarjetas interactivas con filtros por dificultad y estructura limpia basada en componentes.",
+          techs: ["React", "Tailwind CSS", "Figma", "Git & GitHub"],
+          liveUrl: "https://vercel.com",
+          repoUrl: "https://github.com",
+          mockupType: "turismo",
+        },
+      ];
+
+      function renderProjects(filter = "Todos") {
+        const grid = document.getElementById("projects-grid");
+        const filtered =
+          filter === "Todos"
+            ? projectsData
+            : projectsData.filter(
+                (p) =>
+                  p.category === filter ||
+                  p.techs.some((t) =>
+                    t.toLowerCase().includes(filter.toLowerCase()),
+                  ),
+              );
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+          <div class="col-span-full p-10 rounded-2xl bg-ide-surface border border-ide-border text-center font-mono text-sm text-ide-muted">
+            No se encontraron proyectos con el filtro "${filter}".
+          </div>
+        `;
+          return;
+        }
+
+        grid.innerHTML = filtered
+          .map(
+            (proj) => `
+        <article onclick="openProjectModal(${proj.id})" class="cursor-pointer group rounded-2xl bg-ide-surface border border-ide-border hover:border-ide-cyan transition-all overflow-hidden flex flex-col justify-between shadow-lg hover:shadow-ide-cyan/10">
+          <div>
+            <!-- Mini vista previa visual estilizada -->
+            <div class="h-44 bg-gradient-to-br ${proj.accent} p-5 border-b border-ide-border relative overflow-hidden flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <div class="flex space-x-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-ide-red/80"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-ide-yellow/80"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-ide-green/80"></span>
+                </div>
+                <span class="font-mono text-xs px-2.5 py-0.5 rounded bg-ide-bg/80 border border-ide-border ${proj.badgeColor}">
+                  ${proj.category}
+                </span>
+              </div>
+
+              <!-- Representación UI abstracta dentro de la tarjeta -->
+              <div class="my-auto pt-2">
+                <div class="w-3/4 h-3 rounded bg-white/15 mb-2 group-hover:w-5/6 transition-all"></div>
+                <div class="w-1/2 h-2.5 rounded bg-white/10 mb-3"></div>
+                <div class="flex gap-2">
+                  <span class="h-6 w-16 rounded bg-ide-bg/70 border border-ide-border/80"></span>
+                  <span class="h-6 w-20 rounded bg-ide-bg/70 border border-ide-border/80"></span>
+                </div>
+              </div>
+
+              <div class="font-mono text-[11px] text-ide-text/80 flex items-center justify-between">
+                <span>Clic para inspeccionar proyecto</span>
+                <i class="fa-solid fa-expand text-ide-cyan group-hover:scale-125 transition-transform"></i>
+              </div>
+            </div>
+
+            <!-- Información principal -->
+            <div class="p-6">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <h3 class="text-xl font-bold text-white group-hover:text-ide-cyan transition-colors">
+                  ${proj.title}
+                </h3>
+              </div>
+              <p class="text-sm text-ide-muted leading-relaxed mb-5">
+                ${proj.shortDesc}
+              </p>
+            </div>
+          </div>
+
+          <!-- Pie con etiquetas de tecnologías -->
+          <div class="px-6 pb-6 pt-2 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              ${proj.techs
+                .slice(0, 4)
+                .map(
+                  (tech) => `
+                <span class="px-2.5 py-1 rounded-md bg-ide-bg border border-ide-border font-mono text-[11px] text-ide-text">
+                  ${tech}
+                </span>
+              `,
+                )
+                .join("")}
+            </div>
+            <span class="font-mono text-xs text-ide-green flex items-center space-x-1 group-hover:translate-x-1 transition-transform">
+              <span>Detalles</span>
+              <i class="fa-solid fa-chevron-right text-[10px]"></i>
+            </span>
+          </div>
+        </article>
+      `,
+          )
+          .join("");
+      }
+
+      // Filtros de proyectos
+      document.querySelectorAll(".proj-filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".proj-filter-btn").forEach((b) => {
+            b.className =
+              "proj-filter-btn px-3.5 py-2 rounded-lg bg-ide-surface border border-ide-border text-ide-text hover:border-ide-green transition-all";
+          });
+          btn.className =
+            "proj-filter-btn px-3.5 py-2 rounded-lg bg-ide-green text-ide-bg font-bold transition-all";
+          renderProjects(btn.dataset.filter);
+        });
+      });
+
+      // Generar mockup visual dentro del modal según el proyecto
+      function buildModalMockup(proj) {
+        return `
+        <div class="p-5 sm:p-6 bg-gradient-to-r ${proj.accent}">
+          <div class="rounded-xl bg-ide-bg/95 border border-ide-border p-4 shadow-inner">
+            <div class="flex items-center justify-between border-b border-ide-border pb-3 mb-4">
+              <div class="flex items-center space-x-2 font-mono text-xs text-ide-muted">
+                <i class="fa-solid fa-globe text-ide-cyan"></i>
+                <span>https://${proj.title
+                  .toLowerCase()
+                  .replace(/[^a-z0-9]+/g, "-")
+                  .slice(0, 28)}.vercel.app</span>
+              </div>
+              <span class="text-[11px] font-mono text-ide-green bg-ide-green/10 px-2 py-0.5 rounded">200 OK</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-xs">
+              <div class="p-3 rounded-lg bg-ide-surface border border-ide-border">
+                <div class="text-ide-muted text-[11px]">Rendimiento</div>
+                <div class="text-ide-green font-bold text-lg mt-1">99 / 100</div>
+              </div>
+              <div class="p-3 rounded-lg bg-ide-surface border border-ide-border">
+                <div class="text-ide-muted text-[11px]">Arquitectura</div>
+                <div class="text-ide-cyan font-bold text-sm mt-1 truncate">${proj.category} UI</div>
+              </div>
+              <div class="p-3 rounded-lg bg-ide-surface border border-ide-border">
+                <div class="text-ide-muted text-[11px]">Adaptabilidad</div>
+                <div class="text-ide-purple font-bold text-sm mt-1">Mobile & Desktop</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      }
+
+      // Abrir ventana modal de detalles del proyecto
+      function openProjectModal(projectId) {
+        const proj = projectsData.find((p) => p.id === projectId);
+        if (!proj) return;
+
+        document.getElementById("modal-file-title").textContent =
+          `${proj.title.toLowerCase().replace(/\s+/g, "-").slice(0, 25)}.tsx`;
+        document.getElementById("modal-preview-banner").innerHTML =
+          buildModalMockup(proj);
+        document.getElementById("modal-category-badge").textContent =
+          proj.category;
+        document.getElementById("modal-title").textContent = proj.title;
+        document.getElementById("modal-year").textContent = `Año: ${proj.year}`;
+        document.getElementById("modal-description").textContent =
+          proj.fullDesc;
+        document.getElementById("modal-challenges").textContent =
+          proj.challenges;
+        document.getElementById("modal-live-link").href = proj.liveUrl || "#";
+        document.getElementById("modal-repo-link").href = proj.repoUrl || "#";
+
+        document.getElementById("modal-tech-list").innerHTML = proj.techs
+          .map(
+            (t) => `
+        <span class="px-3 py-1.5 rounded-lg bg-ide-bg border border-ide-border font-mono text-xs text-ide-cyan">
+          ${t}
+        </span>
+      `,
+          )
+          .join("");
+
+        const modal = document.getElementById("project-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeProjectModal() {
+        const modal = document.getElementById("project-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        document.body.style.overflow = "";
+      }
+
+      // ==========================================
+      // 4. MODAL PARA AGREGAR PROYECTO DINÁMICAMENTE
+      // ==========================================
+      function openAddProjectModal() {
+        const modal = document.getElementById("add-project-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeAddProjectModal() {
+        const modal = document.getElementById("add-project-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        document.body.style.overflow = "";
+      }
+
+      document
+        .getElementById("new-project-form")
+        .addEventListener("submit", (e) => {
+          e.preventDefault();
+          const title = document.getElementById("np-title").value.trim();
+          const category = document.getElementById("np-category").value;
+          const techsRaw = document.getElementById("np-techs").value.trim();
+          const desc = document.getElementById("np-desc").value.trim();
+          const challenges = document
+            .getElementById("np-challenges")
+            .value.trim();
+          const liveUrl =
+            document.getElementById("np-live").value.trim() ||
+            "https://vercel.com";
+          const repoUrl =
+            document.getElementById("np-repo").value.trim() ||
+            "https://github.com";
+
+          if (!title || !desc || !challenges) return;
+
+          const techs = techsRaw
+            .split(",")
+            .map((t) => t.trim())
+            .filter(Boolean);
+          const newProj = {
+            id: Date.now(),
+            title,
+            category,
+            year: "2026",
+            accent: "from-ide-purple/25 to-ide-cyan/25",
+            badgeColor: "text-ide-purple",
+            shortDesc: desc.length > 130 ? desc.slice(0, 127) + "..." : desc,
+            fullDesc: desc,
+            challenges,
+            techs: techs.length ? techs : [category],
+            liveUrl,
+            repoUrl,
+          };
+
+          projectsData.unshift(newProj);
+          renderProjects("Todos");
+          e.target.reset();
+          closeAddProjectModal();
+          showToast("¡Proyecto agregado exitosamente a tu portafolio!");
+        });
+
+      // Cerrar modales al hacer clic fuera o presionar ESC
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeProjectModal();
+          closeAddProjectModal();
+        }
+      });
+
+      document
+        .getElementById("project-modal")
+        .addEventListener("click", (e) => {
+          if (e.target.id === "project-modal") closeProjectModal();
+        });
+
+      document
+        .getElementById("add-project-modal")
+        .addEventListener("click", (e) => {
+          if (e.target.id === "add-project-modal") closeAddProjectModal();
+        });
+
+      // ==========================================
+      // 5. UTILIDADES DE PORTAPAPELES Y FORMULARIO
+      // ==========================================
+      function showToast(message) {
+        const toast = document.getElementById("toast-notification");
+        document.getElementById("toast-message").textContent = message;
+        toast.classList.remove("translate-y-20", "opacity-0");
+        setTimeout(() => {
+          toast.classList.add("translate-y-20", "opacity-0");
+        }, 3200);
+      }
+
+      function copyTextFallback(text, successMsg) {
+        const tempInput = document.createElement("textarea");
+        tempInput.value = text;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        try {
+          document.execCommand("copy");
+          showToast(successMsg);
+        } catch (err) {
+          showToast("No se pudo copiar automáticamente.");
+        }
+        document.body.removeChild(tempInput);
+      }
+
+      function copyEmail() {
+        const email = document.getElementById("email-text").textContent.trim();
+        copyTextFallback(email, `Correo copiado: ${email}`);
+      }
+
+      function copyProfileCode() {
+        const code = `const desarrollador = {
+  nombre: 'Juan Manuel Martínez',
+  rol: 'Desarrollador Front-End',
+  ubicación: 'Los Teques, Miranda, Venezuela',
+  enfoque: ['UI/UX & Diseño Responsivo', 'Interfaces React & JavaScript', 'Optimización Web'],
+  disponible: true
+};`;
+        copyTextFallback(
+          code,
+          "Objeto developer.config.js copiado al portapapeles",
+        );
+      }
+
+      // Validación y envío simulado del formulario de contacto
+      document
+        .getElementById("contact-form")
+        .addEventListener("submit", (e) => {
+          e.preventDefault();
+          const name = document.getElementById("contact-name").value.trim();
+          const email = document.getElementById("contact-email").value.trim();
+          const subject = document
+            .getElementById("contact-subject")
+            .value.trim();
+          const message = document
+            .getElementById("contact-message")
+            .value.trim();
+          const feedback = document.getElementById("form-feedback");
+
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+          if (!name || !email || !subject || !message) {
+            feedback.className =
+              "rounded-xl p-4 font-mono text-xs bg-ide-red/15 border border-ide-red text-ide-red block";
+            feedback.innerHTML =
+              "✖ Error [400]: Por favor completa todos los campos obligatorios (*).";
+            return;
+          }
+
+          if (!emailRegex.test(email)) {
+            feedback.className =
+              "rounded-xl p-4 font-mono text-xs bg-ide-red/15 border border-ide-red text-ide-red block";
+            feedback.innerHTML =
+              "✖ Error [422]: Ingresa una dirección de correo electrónico válida.";
+            return;
+          }
+
+          feedback.className =
+            "rounded-xl p-4 font-mono text-xs bg-ide-green/15 border border-ide-green text-ide-green block";
+          feedback.innerHTML = `✔ [200 OK] ¡Gracias ${name}! Tu mensaje sobre "${subject}" ha sido enviado a Juan Manuel Martínez. Te responderé pronto.`;
+          e.target.reset();
+          showToast("Mensaje enviado correctamente");
+        });
+
+      // ==========================================
+      // 6. PESTAÑAS ACTIVAS AL HACER SCROLL
+      // ==========================================
+      const sections = ["inicio", "habilidades", "proyectos", "contacto"];
+      window.addEventListener("scroll", () => {
+        let current = "inicio";
+        sections.forEach((secId) => {
+          const el = document.getElementById(secId);
+          if (el && window.scrollY >= el.offsetTop - 160) {
+            current = secId;
+          }
+        });
+
+        document.querySelectorAll(".nav-tab").forEach((tab) => {
+          if (tab.dataset.tab === current) {
+            tab.classList.add("border-ide-cyan", "bg-ide-bg", "text-white");
+            tab.classList.remove("border-transparent", "text-ide-muted");
+          } else {
+            tab.classList.remove("border-ide-cyan", "bg-ide-bg", "text-white");
+            tab.classList.add("border-transparent", "text-ide-muted");
+          }
+        });
+      });
+
+      // ==========================================
+      // 7. PARTÍCULAS DE SÍMBOLOS DE CÓDIGO EN FONDO
+      // ==========================================
+      function initCodeParticles() {
+        const canvas = document.getElementById("code-particles");
+        const ctx = canvas.getContext("2d");
+        const symbols = ["</>", "{ }", "const", "=>", "[]", "npm", "git", "UI"];
+        let particles = [];
+
+        function resizeCanvas() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        const count = Math.min(22, Math.floor(window.innerWidth / 65));
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            speedY: 0.2 + Math.random() * 0.4,
+            text: symbols[Math.floor(Math.random() * symbols.length)],
+            color: ["#3fb950", "#58a6ff", "#bc8cff"][
+              Math.floor(Math.random() * 3)
+            ],
+          });
+        }
+
+        function animate() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.font = '12px "JetBrains Mono", monospace';
+          particles.forEach((p) => {
+            ctx.fillStyle = p.color;
+            ctx.fillText(p.text, p.x, p.y);
+            p.y -= p.speedY;
+            if (p.y < -20) {
+              p.y = canvas.height + 20;
+              p.x = Math.random() * canvas.width;
+            }
+          });
+          requestAnimationFrame(animate);
+        }
+        animate();
+      }
+
+      // Inicialización al cargar la ventana
+      window.onload = function () {
+        runTypingEffect();
+        renderSkills("all");
+        renderProjects("Todos");
+        initCodeParticles();
+      };
+    </script>
+  </body>
+</html>
